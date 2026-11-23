@@ -1,41 +1,33 @@
+
 package com.example.projekmobileyohana
 
-import android.app.AlertDialog
-import android.app.DatePickerDialog
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CalendarView
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import org.json.JSONArray
-import org.json.JSONObject
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 import java.util.Calendar
 import java.util.Locale
 
 class CalendarWorkshopFragment : Fragment() {
 
-    private data class WorkshopSchedule(
-        val id: Long,
-        val name: String,
-        val date: String,
-        val time: String,
-        val location: String
-    )
+    private val schedules = mutableListOf<Workshop>()
 
-    private val schedules = mutableListOf<WorkshopSchedule>()
-
-    private lateinit var scheduleList: TextView
+    private lateinit var scheduleContainer: LinearLayout
     private lateinit var selectedDateTitle: TextView
     private lateinit var calendarView: CalendarView
-    private lateinit var mainLayout: LinearLayout
 
     private var selectedDate = ""
 
@@ -45,16 +37,14 @@ class CalendarWorkshopFragment : Fragment() {
             .getString("userRole", "customer") == "admin"
 
     override fun onCreateView(
-        inflater: android.view.LayoutInflater,
+        inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
 
         val context = requireContext()
 
-        loadSchedules()
-
-        mainLayout = LinearLayout(context).apply {
+        val mainLayout = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(20, 20, 20, 20)
             setBackgroundColor(Color.rgb(255, 249, 232))
@@ -77,10 +67,8 @@ class CalendarWorkshopFragment : Fragment() {
             setPadding(0, 24, 0, 12)
         }
 
-        scheduleList = TextView(context).apply {
-            textSize = 16f
-            setTextColor(Color.DKGRAY)
-            setPadding(12, 12, 12, 12)
+        scheduleContainer = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
         }
 
         mainLayout.addView(title)
@@ -93,21 +81,25 @@ class CalendarWorkshopFragment : Fragment() {
             )
         )
 
-        // Tombol khusus Admin
+        // Tombol Admin untuk mengelola workshop
         if (isAdmin) {
-            val addButton = Button(context).apply {
-                text = "Tambah Jadwal Workshop"
+            val manageButton = Button(context).apply {
+                text = "Kelola Workshop"
                 setOnClickListener {
-                    showScheduleForm()
+                    startActivity(
+                        Intent(requireContext(), WorkshopActivity::class.java)
+                    )
                 }
             }
-            mainLayout.addView(addButton)
+
+            mainLayout.addView(manageButton)
         }
 
         mainLayout.addView(selectedDateTitle)
-        mainLayout.addView(scheduleList)
+        mainLayout.addView(scheduleContainer)
 
         calendarView.setOnDateChangeListener { _, year, month, day ->
+
             selectedDate = String.format(
                 Locale.US,
                 "%04d-%02d-%02d",
@@ -115,10 +107,12 @@ class CalendarWorkshopFragment : Fragment() {
                 month + 1,
                 day
             )
+
             showSchedule(year, month, day)
         }
 
         val today = Calendar.getInstance()
+
         selectedDate = String.format(
             Locale.US,
             "%04d-%02d-%02d",
@@ -138,317 +132,152 @@ class CalendarWorkshopFragment : Fragment() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        loadSchedules()
+    }
+
+    // Mengambil data workshop dari Supabase
+    private fun loadSchedules() {
+
+        scheduleContainer.removeAllViews()
+
+        val loadingText = TextView(requireContext()).apply {
+            text = "Memuat jadwal workshop..."
+            textSize = 15f
+            setTextColor(Color.DKGRAY)
+        }
+
+        scheduleContainer.addView(loadingText)
+
+        SupabaseClient.apiService.getWorkshops()
+            .enqueue(object : Callback<List<Workshop>> {
+
+                override fun onResponse(
+                    call: Call<List<Workshop>>,
+                    response: Response<List<Workshop>>
+                ) {
+
+                    if (!isAdded) return
+
+                    scheduleContainer.removeAllViews()
+
+                    if (response.isSuccessful) {
+
+                        schedules.clear()
+                        schedules.addAll(response.body() ?: emptyList())
+
+                        refreshSchedule()
+
+                    } else {
+
+                        scheduleContainer.addView(
+                            TextView(requireContext()).apply {
+                                text = "Gagal mengambil data workshop. Kode: ${response.code()}"
+                                textSize = 15f
+                                setTextColor(Color.RED)
+                            }
+                        )
+                    }
+                }
+
+                override fun onFailure(
+                    call: Call<List<Workshop>>,
+                    t: Throwable
+                ) {
+
+                    if (!isAdded) return
+
+                    scheduleContainer.removeAllViews()
+
+                    scheduleContainer.addView(
+                        TextView(requireContext()).apply {
+                            text = "Koneksi gagal: ${t.message}"
+                            textSize = 15f
+                            setTextColor(Color.RED)
+                        }
+                    )
+                }
+            })
+    }
+
+    // Menampilkan workshop berdasarkan tanggal yang dipilih
     private fun showSchedule(year: Int, month: Int, day: Int) {
 
         selectedDateTitle.text = "Jadwal: $day/${month + 1}/$year"
 
-        val dateSchedules = schedules.filter {
-            it.date == selectedDate
+        scheduleContainer.removeAllViews()
+
+        val dateSchedules = schedules.filter { workshop ->
+
+            workshop.jadwal.take(10) == selectedDate
+
         }
 
         if (dateSchedules.isEmpty()) {
-            scheduleList.text =
-                "Belum ada jadwal workshop pada tanggal ini."
+
+            scheduleContainer.addView(
+                TextView(requireContext()).apply {
+                    text = "Belum ada jadwal workshop pada tanggal ini."
+                    textSize = 16f
+                    setTextColor(Color.DKGRAY)
+                    setPadding(12, 12, 12, 12)
+                }
+            )
+
             return
         }
 
-        val context = requireContext()
-        scheduleList.text = ""
+        dateSchedules.forEach { workshop ->
 
-        dateSchedules.forEach { schedule ->
-
-            val itemLayout = LinearLayout(context).apply {
+            val itemLayout = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(12, 12, 12, 12)
+                setPadding(16, 16, 16, 16)
+                setBackgroundColor(Color.rgb(255, 255, 255))
             }
 
-            val details = TextView(context).apply {
+            val time = workshop.jadwal
+                .substringAfter(" ", "")
+                .ifEmpty { "-" }
+
+            val details = TextView(requireContext()).apply {
+
                 text = """
-                    ${schedule.name}
-                    Jam: ${schedule.time}
-                    Lokasi: ${schedule.location}
+                    ${workshop.judul_workshop}
+                    
+                    Jam: $time WIB
+                    
+                    Lokasi: ${workshop.lokasi}
                 """.trimIndent()
+
                 textSize = 16f
                 setTextColor(Color.DKGRAY)
             }
 
             itemLayout.addView(details)
 
-            if (isAdmin) {
-                val buttonLayout = LinearLayout(context).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                }
-
-                val editButton = Button(context).apply {
-                    text = "Edit"
-                    setOnClickListener {
-                        showScheduleForm(schedule)
-                    }
-                }
-
-                val deleteButton = Button(context).apply {
-                    text = "Hapus"
-                    setOnClickListener {
-                        deleteSchedule(schedule)
-                    }
-                }
-
-                buttonLayout.addView(editButton)
-                buttonLayout.addView(deleteButton)
-                itemLayout.addView(buttonLayout)
+            val params = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = 12
             }
 
-            mainLayout.addView(itemLayout)
+            scheduleContainer.addView(itemLayout, params)
         }
-    }
-
-    private fun showScheduleForm(
-        oldSchedule: WorkshopSchedule? = null
-    ) {
-
-        val context = requireContext()
-
-        val formLayout = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(24, 8, 24, 8)
-        }
-
-        val nameInput = EditText(context).apply {
-            hint = "Nama Workshop"
-            setText(oldSchedule?.name ?: "")
-        }
-
-        val dateInput = EditText(context).apply {
-            hint = "Tanggal (YYYY-MM-DD)"
-            setText(oldSchedule?.date ?: selectedDate)
-            isFocusable = false
-        }
-
-        val timeInput = EditText(context).apply {
-            hint = "Jam (contoh: 10.00 WIB)"
-            setText(oldSchedule?.time ?: "")
-        }
-
-        val locationInput = EditText(context).apply {
-            hint = "Lokasi Workshop"
-            setText(oldSchedule?.location ?: "")
-        }
-
-        dateInput.setOnClickListener {
-            val calendar = Calendar.getInstance()
-
-            if (dateInput.text.isNotEmpty()) {
-                val parts = dateInput.text.toString().split("-")
-                if (parts.size == 3) {
-                    calendar.set(
-                        parts[0].toIntOrNull() ?: calendar.get(Calendar.YEAR),
-                        (parts[1].toIntOrNull() ?: 1) - 1,
-                        parts[2].toIntOrNull() ?: 1
-                    )
-                }
-            }
-
-            DatePickerDialog(
-                context,
-                { _, year, month, day ->
-                    dateInput.setText(
-                        String.format(
-                            Locale.US,
-                            "%04d-%02d-%02d",
-                            year,
-                            month + 1,
-                            day
-                        )
-                    )
-                },
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH),
-                calendar.get(Calendar.DAY_OF_MONTH)
-            ).show()
-        }
-
-        formLayout.addView(nameInput)
-        formLayout.addView(dateInput)
-        formLayout.addView(timeInput)
-        formLayout.addView(locationInput)
-
-        val dialog = AlertDialog.Builder(context)
-            .setTitle(
-                if (oldSchedule == null) {
-                    "Tambah Jadwal Workshop"
-                } else {
-                    "Edit Jadwal Workshop"
-                }
-            )
-            .setView(formLayout)
-            .setNegativeButton("Batal", null)
-            .setPositiveButton("Simpan", null)
-            .create()
-
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener {
-
-                    val name = nameInput.text.toString().trim()
-                    val date = dateInput.text.toString().trim()
-                    val time = timeInput.text.toString().trim()
-                    val location = locationInput.text.toString().trim()
-
-                    if (
-                        name.isEmpty() ||
-                        date.isEmpty() ||
-                        time.isEmpty() ||
-                        location.isEmpty()
-                    ) {
-                        nameInput.error = "Semua data wajib diisi"
-                        return@setOnClickListener
-                    }
-
-                    val dateParts = date.split("-")
-                    val validDate = if (dateParts.size == 3) {
-                        val year = dateParts[0].toIntOrNull()
-                        val month = dateParts[1].toIntOrNull()
-                        val day = dateParts[2].toIntOrNull()
-
-                        if (year != null && month != null && day != null) {
-                            val check = Calendar.getInstance()
-                            check.isLenient = false
-                            try {
-                                check.set(year, month - 1, day)
-                                check.time
-                                true
-                            } catch (e: Exception) {
-                                false
-                            }
-                        } else false
-                    } else false
-
-                    if (!validDate) {
-                        dateInput.error = "Format tanggal tidak valid"
-                        return@setOnClickListener
-                    }
-
-                    if (oldSchedule != null) {
-                        schedules.removeAll { it.id == oldSchedule.id }
-                    }
-
-                    schedules.add(
-                        WorkshopSchedule(
-                            id = oldSchedule?.id ?: System.currentTimeMillis(),
-                            name = name,
-                            date = date,
-                            time = time,
-                            location = location
-                        )
-                    )
-
-                    saveSchedules()
-                    refreshSchedule()
-
-                    dialog.dismiss()
-                }
-        }
-
-        dialog.show()
-    }
-
-    private fun deleteSchedule(schedule: WorkshopSchedule) {
-
-        AlertDialog.Builder(requireContext())
-            .setTitle("Hapus Jadwal")
-            .setMessage("Apakah jadwal ${schedule.name} ingin dihapus?")
-            .setNegativeButton("Batal", null)
-            .setPositiveButton("Hapus") { _, _ ->
-                schedules.removeAll { it.id == schedule.id }
-                saveSchedules()
-                refreshSchedule()
-            }
-            .show()
     }
 
     private fun refreshSchedule() {
+
         val parts = selectedDate.split("-")
+
         if (parts.size == 3) {
+
             showSchedule(
                 parts[0].toInt(),
                 parts[1].toInt() - 1,
                 parts[2].toInt()
             )
-        }
-    }
-
-    private fun saveSchedules() {
-
-        val jsonArray = JSONArray()
-
-        schedules.forEach { schedule ->
-            val item = JSONObject().apply {
-                put("id", schedule.id)
-                put("name", schedule.name)
-                put("date", schedule.date)
-                put("time", schedule.time)
-                put("location", schedule.location)
-            }
-            jsonArray.put(item)
-        }
-
-        requireContext()
-            .getSharedPreferences("workshop_schedule_pref", Context.MODE_PRIVATE)
-            .edit()
-            .putString("schedules", jsonArray.toString())
-            .apply()
-    }
-
-    private fun loadSchedules() {
-
-        val preferences = requireContext()
-            .getSharedPreferences("workshop_schedule_pref", Context.MODE_PRIVATE)
-
-        val savedData = preferences.getString("schedules", null)
-
-        if (savedData != null) {
-            try {
-                val jsonArray = JSONArray(savedData)
-
-                for (i in 0 until jsonArray.length()) {
-                    val item = jsonArray.getJSONObject(i)
-
-                    schedules.add(
-                        WorkshopSchedule(
-                            id = item.getLong("id"),
-                            name = item.getString("name"),
-                            date = item.getString("date"),
-                            time = item.getString("time"),
-                            location = item.getString("location")
-                        )
-                    )
-                }
-            } catch (e: Exception) {
-                schedules.clear()
-            }
-        } else {
-            // Jadwal contoh dari kode sebelumnya
-            schedules.add(
-                WorkshopSchedule(
-                    1L,
-                    "Clay Flower Workshop",
-                    "2026-11-15",
-                    "10.00 WIB",
-                    "Creative Bee Studio"
-                )
-            )
-
-            schedules.add(
-                WorkshopSchedule(
-                    2L,
-                    "Miniature Clay Workshop",
-                    "2026-11-22",
-                    "13.00 WIB",
-                    "Creative Bee Studio"
-                )
-            )
-
-            saveSchedules()
         }
     }
 }

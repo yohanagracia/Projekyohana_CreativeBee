@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@color/white"
+    android:layout_marginBottom="12dp">
+
+    <TextView
+        android:id="@+id/tvWorkshopTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Judul Workshop"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="@color/bee_brown"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:id="@+id/tvWorkshopDescription"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Deskripsi workshop"
+        android:textSize="14sp"
+        android:textColor="@color/bee_brown"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:id="@+id/tvWorkshopLocation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Lokasi"
+        android:textSize="14sp"
+        android:textColor="@color/bee_brown"
+        android:layout_marginBottom="4dp" />
+
+    <TextView
+        android:id="@+id/tvWorkshopSchedule"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Jadwal"
+        android:textSize="14sp"
+        android:textColor="@color/bee_brown"
+        android:layout_marginBottom="4dp" />
+
+    <TextView
+        android:id="@+id/tvWorkshopPrice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Harga"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="@color/bee_orange"
+        android:layout_marginBottom="12dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnEditWorkshop"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Edit"
+            android:textColor="@color/bee_brown"
+            android:backgroundTint="@color/bee_yellow" />
+
+        <Button
+            android:id="@+id/btnDeleteWorkshop"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Hapus"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/bee_orange"
+            android:layout_marginStart="8dp" />
+
+    </LinearLayout>
+
+</LinearLayout>

@@ -8,12 +8,18 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
 class CatalogAdapter(
-    private val productList: List<Product>
+    private var productList: List<Product>,
+    private val onItemClick: (Product) -> Unit
 ) : RecyclerView.Adapter<CatalogAdapter.ProductViewHolder>() {
 
-    class ProductViewHolder(itemView: View) :
-        RecyclerView.ViewHolder(itemView) {
+    private val defaultImages = listOf(
+        R.drawable.clay_honey_bear,
+        R.drawable.clay_froggie_pot,
+        R.drawable.white_rabbit_clay,
+        R.drawable.mini_croissant_clay
+    )
 
+    class ProductViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val badge: TextView = itemView.findViewById(R.id.tvBadge)
         val image: ImageView = itemView.findViewById(R.id.imgProduct)
         val name: TextView = itemView.findViewById(R.id.tvProductName)
@@ -21,30 +27,30 @@ class CatalogAdapter(
         val price: TextView = itemView.findViewById(R.id.tvPrice)
     }
 
-    override fun onCreateViewHolder(
-        parent: ViewGroup,
-        viewType: Int
-    ): ProductViewHolder {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProductViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_catalog, parent, false)
-
         return ProductViewHolder(view)
     }
 
-    override fun onBindViewHolder(
-        holder: ProductViewHolder,
-        position: Int
-    ) {
+    override fun onBindViewHolder(holder: ProductViewHolder, position: Int) {
         val product = productList[position]
 
-        holder.badge.text = product.badge
-        holder.image.setImageResource(product.image)
-        holder.name.text = product.name
-        holder.rating.text = product.rating
-        holder.price.text = product.price
+        holder.name.text = product.nama_produk
+        holder.badge.text = product.deskripsi.ifEmpty { "CLAY CRAFT" }
+        holder.rating.text = "Stok: ${product.stok}"
+        holder.price.text = "Rp${product.harga}"
+        holder.image.setImageResource(defaultImages[position % defaultImages.size])
+
+        holder.itemView.setOnClickListener {
+            onItemClick(product)
+        }
     }
 
-    override fun getItemCount(): Int {
-        return productList.size
+    override fun getItemCount(): Int = productList.size
+
+    fun updateData(newList: List<Product>) {
+        productList = newList
+        notifyDataSetChanged()
     }
 }
