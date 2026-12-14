@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 
 class CatalogAdapter(
     private var productList: List<Product>,
@@ -40,7 +41,17 @@ class CatalogAdapter(
         holder.badge.text = product.deskripsi.ifEmpty { "CLAY CRAFT" }
         holder.rating.text = "Stok: ${product.stok}"
         holder.price.text = "Rp${product.harga}"
-        holder.image.setImageResource(defaultImages[position % defaultImages.size])
+
+        val defaultImageRes = defaultImages[position % defaultImages.size]
+        if (!product.gambar_url.isNullOrBlank()) {
+            Glide.with(holder.itemView.context)
+                .load(product.gambar_url)
+                .placeholder(defaultImageRes)
+                .error(defaultImageRes)
+                .into(holder.image)
+        } else {
+            holder.image.setImageResource(defaultImageRes)
+        }
 
         holder.itemView.setOnClickListener {
             onItemClick(product)

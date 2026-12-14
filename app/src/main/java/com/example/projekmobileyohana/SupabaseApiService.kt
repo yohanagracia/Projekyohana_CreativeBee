@@ -1,6 +1,8 @@
 
 package com.example.projekmobileyohana
 
+import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.http.*
 
@@ -51,4 +53,13 @@ interface SupabaseApiService {
     fun deleteWorkshop(
         @Query("id") idFilter: String
     ): Call<Void>
+
+    // 4. UPLOAD FOTO PRODUK
+    @POST("storage/v1/object/product-image/{fileName}")
+    fun uploadProductImage(
+        @Path("fileName") fileName: String,
+        @Body image: RequestBody,
+        @Header("Content-Type") contentType: String = "image/jpeg",
+        @Header("x-upsert") upsert: String = "false"
+    ): Call<ResponseBody>
 }
