@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:background="#FFFDF7">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:background="#E5D8B0"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Pilih Metode Pembayaran"
+        android:textColor="#262626"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/btnPayBca"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="🏦 Transfer Bank BCA (Otomatis)"
+        android:textColor="#262626"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:background="@drawable/bg_card_outlined"
+        android:backgroundTint="@null"
+        android:gravity="start|center_vertical"
+        android:paddingHorizontal="16dp"
+        android:layout_marginBottom="10dp" />
+
+    <Button
+        android:id="@+id/btnPayGopay"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="📱 GoPay / QRIS (Instan)"
+        android:textColor="#262626"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:background="@drawable/bg_card_outlined"
+        android:backgroundTint="@null"
+        android:gravity="start|center_vertical"
+        android:paddingHorizontal="16dp"
+        android:layout_marginBottom="10dp" />
+
+    <Button
+        android:id="@+id/btnPayCod"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="💵 COD (Bayar di Tempat)"
+        android:textColor="#262626"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:background="@drawable/bg_card_outlined"
+        android:backgroundTint="@null"
+        android:gravity="start|center_vertical"
+        android:paddingHorizontal="16dp" />
+
+</LinearLayout>
