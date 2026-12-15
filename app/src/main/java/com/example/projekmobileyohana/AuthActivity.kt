@@ -29,8 +29,8 @@ class AuthActivity : AppCompatActivity() {
 
             // Login Admin
             val validAdmin =
-                username == "adminbee" &&
-                        password == "beeadmin123"
+                username == "admin" &&
+                        password == "admin123"
 
             // Login Customer yang sudah terdaftar
             val validRegisteredLogin =

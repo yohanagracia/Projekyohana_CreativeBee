@@ -1,19 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Warna utama Creative Bee -->
-    <color name="bee_yellow">#F6C945</color>
+    <!-- Light Honey Palette (Reference Design) -->
+    <color name="honey_bg">#FFFDF7</color>
+    <color name="honey_cream">#FFF8E7</color>
+    <color name="honey_yellow">#F7B731</color>
+    <color name="honey_soft_yellow">#FCE49C</color>
+    <color name="honey_light_yellow">#FFF3C4</color>
 
-    <!-- Warna teks -->
-    <color name="bee_brown">#4A321F</color>
+    <color name="honey_card_bg">#FFFFFF</color>
+    <color name="honey_border">#E5D8B0</color>
 
-    <!-- Background -->
-    <color name="bee_cream">#FFF8E7</color>
+    <color name="honey_text_dark">#262626</color>
+    <color name="honey_text_muted">#757575</color>
+    <color name="honey_inactive">#9E9E9E</color>
 
-    <!-- Warna aksen -->
-    <color name="bee_orange">#E89B2C</color>
-
-    <!-- Putih -->
+    <!-- Aliases for compat -->
+    <color name="bee_cream">#FFFDF7</color>
+    <color name="bee_butter_yellow">#FCE49C</color>
+    <color name="bee_pastel_yellow">#FFF3C4</color>
+    <color name="bee_honey_yellow">#F7B731</color>
+    <color name="bee_yellow">#F7B731</color>
+    <color name="bee_brown">#262626</color>
+    <color name="bee_primary_brown">#F7B731</color>
+    <color name="bee_outline_brown">#E5D8B0</color>
+    <color name="bee_orange">#F7B731</color>
     <color name="white">#FFFFFF</color>
+    <color name="card_bg">#FFFFFF</color>
 
 </resources>

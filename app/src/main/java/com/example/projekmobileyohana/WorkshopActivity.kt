@@ -3,8 +3,10 @@ package com.example.projekmobileyohana
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
+import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -35,14 +37,38 @@ class WorkshopActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbarWorkshop)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
+        val sharedPref = getSharedPreferences("user_pref", MODE_PRIVATE)
+        val isAdmin = sharedPref.getString("userRole", "customer") == "admin"
+
+        if (!isAdmin) {
+            binding.btnAddWorkshop.visibility = View.GONE
+        } else {
+            binding.btnAddWorkshop.visibility = View.VISIBLE
+        }
+
         // Adapter Workshop
         adapter = WorkshopAdapter(
             emptyList(),
+            isAdmin = isAdmin,
             onEditClick = { workshop ->
                 showWorkshopDialog(workshop)
             },
             onDeleteClick = { workshop ->
                 deleteWorkshop(workshop)
+            },
+            onItemClick = { workshop ->
+                val intent = Intent(
+                    this,
+                    WorkshopDetailActivity::class.java
+                ).apply {
+                    putExtra("WORKSHOP_ID", workshop.id)
+                    putExtra("WORKSHOP_TITLE", workshop.judul_workshop)
+                    putExtra("WORKSHOP_DESC", workshop.deskripsi)
+                    putExtra("WORKSHOP_LOCATION", workshop.lokasi)
+                    putExtra("WORKSHOP_SCHEDULE", workshop.jadwal)
+                    putExtra("WORKSHOP_PRICE", workshop.harga)
+                }
+                startActivity(intent)
             }
         )
 
@@ -57,7 +83,7 @@ class WorkshopActivity : AppCompatActivity() {
 
         // Tombol Kalender
         binding.btnCalendarWorkshop.setOnClickListener {
-            val intent = android.content.Intent(
+            val intent = Intent(
                 this,
                 CalendarWorkshopActivity::class.java
             )

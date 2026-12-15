@@ -65,8 +65,29 @@ class CatalogActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbarCatalog)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
+        val sharedPref = getSharedPreferences("user_pref", MODE_PRIVATE)
+        val isAdmin = sharedPref.getString("userRole", "customer") == "admin"
+
+        if (!isAdmin) {
+            binding.btnAddProduct.visibility = android.view.View.GONE
+        } else {
+            binding.btnAddProduct.visibility = android.view.View.VISIBLE
+        }
+
         catalogAdapter = CatalogAdapter(emptyList()) { selectedProduct ->
-            showActionOptionsDialog(selectedProduct)
+            if (isAdmin) {
+                showActionOptionsDialog(selectedProduct)
+            } else {
+                val intent = Intent(this, ProductDetailActivity::class.java).apply {
+                    putExtra("PRODUCT_ID", selectedProduct.id)
+                    putExtra("PRODUCT_NAME", selectedProduct.nama_produk)
+                    putExtra("PRODUCT_DESC", selectedProduct.deskripsi)
+                    putExtra("PRODUCT_PRICE", selectedProduct.harga)
+                    putExtra("PRODUCT_STOCK", selectedProduct.stok)
+                    putExtra("PRODUCT_IMAGE", selectedProduct.gambar_url)
+                }
+                startActivity(intent)
+            }
         }
 
         binding.rvCatalog.layoutManager = GridLayoutManager(this, 2)

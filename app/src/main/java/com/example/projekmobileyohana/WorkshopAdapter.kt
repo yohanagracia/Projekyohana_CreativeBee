@@ -1,4 +1,3 @@
-
 package com.example.projekmobileyohana
 
 import android.view.LayoutInflater
@@ -10,8 +9,10 @@ import androidx.recyclerview.widget.RecyclerView
 
 class WorkshopAdapter(
     private var workshopList: List<Workshop>,
-    private val onEditClick: (Workshop) -> Unit,
-    private val onDeleteClick: (Workshop) -> Unit
+    private val isAdmin: Boolean = false,
+    private val onEditClick: (Workshop) -> Unit = {},
+    private val onDeleteClick: (Workshop) -> Unit = {},
+    private val onItemClick: (Workshop) -> Unit = {}
 ) : RecyclerView.Adapter<WorkshopAdapter.WorkshopViewHolder>() {
 
     class WorkshopViewHolder(itemView: View) :
@@ -48,12 +49,24 @@ class WorkshopAdapter(
         holder.schedule.text = "🕐 ${workshop.jadwal}"
         holder.price.text = "Rp${workshop.harga}"
 
-        holder.edit.setOnClickListener {
-            onEditClick(workshop)
-        }
+        if (isAdmin) {
+            holder.edit.visibility = View.VISIBLE
+            holder.delete.visibility = View.VISIBLE
 
-        holder.delete.setOnClickListener {
-            onDeleteClick(workshop)
+            holder.edit.setOnClickListener {
+                onEditClick(workshop)
+            }
+
+            holder.delete.setOnClickListener {
+                onDeleteClick(workshop)
+            }
+        } else {
+            holder.edit.visibility = View.GONE
+            holder.delete.visibility = View.GONE
+
+            holder.itemView.setOnClickListener {
+                onItemClick(workshop)
+            }
         }
     }
 
